@@ -1,0 +1,59 @@
+The Anatomy of Emotion – Sound Credits
+
+I chose different sounds to represent the emotions in my data. I wanted to create an ethereal and mysterious atmosphere inspired by the Harry Potter Patronus quiz, making the experience more immersive as the user explores each branch.
+
+All nine sounds are available under the Creative Commons Zero (CC0) licence.
+
+Sorrow – Blue
+- Original sound title:
+- Creator:
+- Source:
+- File: sorrow.wav
+
+Anger – Red
+- Original sound title:
+- Creator:
+- Source:
+- File: anger.wav
+
+Curiosity – Purple
+- Original sound title:
+- Creator:
+- Source:
+- File: curiosity.wav
+
+Affection – Pink
+- Original sound title:
+- Creator:
+- Source:
+- File: affection.wav
+
+Horror / Fear – Grey
+- Original sound title:
+- Creator:
+- Source:
+- File: horror.wav
+
+Shock – Gold
+- Original sound title:
+- Creator:
+- Source:
+- File: shock.wav
+
+Hope – Green
+- Original sound title:
+- Creator:
+- Source:
+- File: hope.wav
+
+Awe – Turquoise
+- Original sound title:
+- Creator:
+- Source:
+- File: awe.wav
+
+Reflection / Other – Beige
+- Original sound title:
+- Creator:
+- Source:
+- File: reflection.wav
