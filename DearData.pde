@@ -1,342 +1,433 @@
+// THE ANATOMY OF EMOTION
 
-import java.io.File;
+import processing.sound.*;
 
-// My 16 anime characters
-String[] names = {
-  "tenza", "nurugai", "shion", "aza chobei",
-  "senta dono", "yuzuriha", "gabimaru", "sagiri",
-  "hoko", "mei", "shugen dono", "thoma",
-  "fuchi", "gantetsusai", "ju fa", "tao fa"
-};
+SoundFile sorrow, anger, curiosity, affection;
+SoundFile horror, shock, hope, awe, reflection;
 
-// Each observation has a character and an emotion
-String[] characters = new String[25];
-String[] emotions = new String[25]; //I created 2 empty arrays for emotions and characters because I have 25 observations, this was done so I EASILY just use their index to access each
+SoundFile currentSound;
 
-// Colour names for the scheme
-String[] labels = {
-  "Sadness", "Awe", "Fascination", "Frustration",
-  "Tension", "Admiration", "Empathy", "Triumph"
-};
+ArrayList<Observation> observations = new ArrayList<Observation>();
 
-int[] palette = new int[8];
-int count = 0; // Here I create an array called 'palette' so store the 8 emotion category colours, the count is at one because nothing has been loaded, it will increment each time and stop at 25
+int hpCount = 0;
+int tgCount = 0;
 
+boolean showCount = false;
+boolean muted = false;
 
-// SETUP: Runs once when the programme starts
+Observation hovered;
+Observation previousHover;
+
 void setup() {
-  size(1200, 850, P3D); //'void setup()' loads the visualisation once. The size is my width and height of the window, P3D allows shapes to be 3D
+  fullScreen(P2D);
+  smooth(4);
+  textAlign(CENTER, CENTER);
 
-  // One colour for each emotion category
-  palette[0] = color(45, 120, 255);
-  palette[1] = color(160, 65, 255);
-  palette[2] = color(0, 225, 200);
-  palette[3] = color(255, 55, 80);
-  palette[4] = color(255, 75, 180);
-  palette[5] = color(255, 205, 40);
-  palette[6] = color(35, 225, 120);
-  palette[7] = color(255, 130, 35);
+  loadData();
 
-  // Ask the user to select the data file
-  selectInput("YOOOO CHOOSE THE CSV GNGGG", "fileSelected");
+  // Load the nine emotional sounds
+
+  sorrow = new SoundFile(this, "sorrow.wav");
+  anger = new SoundFile(this, "anger.wav");
+  curiosity = new SoundFile(this, "curiosity.wav");
+  affection = new SoundFile(this, "affection.wav");
+  horror = new SoundFile(this, "horror.wav");
+  shock = new SoundFile(this, "shock.wav");
+  hope = new SoundFile(this, "hope.wav");
+  awe = new SoundFile(this, "awe.wav");
+  reflection = new SoundFile(this, "reflection.wav");
 }
 
-
-// READ DATA: Loads observations from the spreadsheet
-void fileSelected(File file) {
-  if (file == null) return; //if the file ain't selected then don't return nothing, cos there aint nothing to return 
-
-  Table data = loadTable(file.getAbsolutePath(), "csv"); //here, my file is loaded and saved in the variable 'data' IN table format as my csv is ordered in rows and columns
-
-  if (data == null || data.getColumnCount() < 6) {
-    println("Unable to read CSV");
-    return;
-  } //here the getcolumncount method reads the ACTUAL amount of columns in the csv so 6, so its saying if there are less than 6 columns, stop reading and print eror message cos its wrong
-
-  count = 0; //I set it to 0 so the program can start counting from the absolute beginning
-
-  // Looks at each row in the CSV
-  for (TableRow row : data.rows()) {
-
-    String character = row.getString(3);
-    String emotion = row.getString(5); //Here my code goes through EVERY row in my csv and gets the character from column 3 and emotion from column 5, I then store it as strings as its text
-
-    // Ignore rows without character or emotion data
-    if (character == null || emotion == null) continue; //It will just continue if there are missing values, rather than the whole code just breaking like that
-
-    character = trim(character);
-    emotion = trim(emotion); //I used the 'trim()' method to remove any spaces in the beginning or and end or each character name or emotion so that the possibility of an error later was minimised
-
-    if (character.length() == 0) continue;
-    if (emotion.length() == 0) continue; //If a row in the character column has a length of 0 so there's nothing there, it will continue, same with emotion
-    if (emotion.equalsIgnoreCase("Emotions")) continue; //Here the word emotions is getting compared to the title Emotions, the method 'equalsIgnoreCase()' ignores any caps and looks at rows BELOW the title
-
-    if (count >= 25) break; //If the count is equal or more than 25 stop the loop, so there are only 25 data points
-
-    characters[count] = character;
-    emotions[count] = emotion;
-
-    count++;
-  } //These lines save each character and its matching emotion at the same index in separate arrays. Then count++ increases the index by one, so it's ready for the next observation.
-
-  println("Loaded " + count + " observations");
-} //Here, I am just checking to see if all my 25 expected obersavtions are being loaded
-
-
-// DRAW: Displays the observations
 void draw() {
-  background(9, 12, 27);
-  lights();
-  noStroke(); //The 'draw()' method displays my sketch 60 times/second, 'lights()' turns on lighting giving my 3D shapes more depth!
+  background(15, 14, 20);
 
-  // Repeat once for every observation
-  for (int observation = 0; observation < count; observation++) { //This for loop repeats the drawing instructions for each of my 25 observations, starting at index 0 and stopping when all 25 are done
+  fill(245, 235, 225);
+  textSize(32);
+  text("THE ANATOMY OF EMOTION", width/2, 55);
 
-    // Five columns of shapes
-    int column = observation % 5; //To find out which column shape goes in
-    int row = observation / 5; //To find out which row the shape goes in (BOTH arrange the grid in a 5 x 5)
+  float x1 = width * 0.25;
+  float y1 = height * 0.40;
 
-    int positionX = 130 + column * 220;
-    int positionY = 190 + row * 125; //These 2 lines find out the X and Y position for each shape (the multiplication just moves it along evenly)
+  float x2 = width * 0.70;
+  float y2 = height * 0.57;
 
-    String character = characters[observation];
-    String emotion = emotions[observation]; //These 2 lines retrieve the character and its matching emotion from the same index in the two arrays.
+  float r = min(width, height);
 
-    // Get the colour and size from the emotion
-    int shapeColour = emotionColour(emotion); //This line basically maps the current emotion to the correct colour I defined prior
-    float shapeSize = emotionSize(emotion); //This line makes the current emotion the correct size that I defined later  
+  int hp = 0;
+  int tg = 0;
 
-    pushMatrix(); //Calling 'pushMatrix()' saves the current position and settings so each shape can be drawn separately without affecting others
-    
-    // Move this observation to its grid position
-    translate(positionX, positionY, 0); // 'translate()' actually MOVES the shape to the coordinates we calculcated in the variables 'positionX' and 'positionY'. 0 is for 3D depth, we don't want to change that
+  hovered = null;
+  float nearest = 8;
 
-    fill(shapeColour); //'fill()' method fills the shape in the colour that we just mapped for each emotion
+  for (Observation o : observations) {
 
-    // Display the character or both characters
-    drawCharacters(character, shapeSize);
+    if (o.anime.contains("paradise")) {
+      o.position(x1, y1, TWO_PI*hp/hpCount,
+        r*0.27, r*0.045);
+      hp++;
+    } else {
+      o.position(x2, y2, TWO_PI*tg/tgCount,
+        r*0.37, r*0.065);
+      tg++;
+    }
 
-    popMatrix(); //This restores the previous coordinates so the next shape isn't affected
+    float d = o.mouseDistance();
+
+    if (d < nearest) {
+      nearest = d;
+      hovered = o;
+    }
+
+    o.display(false);
   }
 
-  // Title positioning
-  fill(255);
-  textAlign(CENTER);
-  textSize(28);
-  text("DEAR DATA: ANIME EMOTIONS", width / 2, 45);
+  drawCore(x1, y1, r*0.045);
+  drawCore(x2, y2, r*0.065);
 
-  // Display the emotion colour scheme, the emotion names, and the boxes of colour
-  textAlign(LEFT);
-  textSize(12);
+  if (hovered != null) {
+    hovered.display(true);
 
-  for (int category = 0; category < 8; category++) { //for loop starts at 0 and loops until all 8 categories are done, each time it's looped, the category counter is incremented by 1
-    int positionX = 20 + category * 145; //
+    // Trigger sound when entering a new branch
 
-    fill(palette[category]); //'fill()' method uses the colour legend from 'palette' to colour each emotion's rectangle
-    rect(positionX, 95, 12, 12); //Coloured rectangles sizing and positioning
-
-    fill(235);
-    text(labels[category], positionX + 18, 106); // Positioning of the emotion name to the right of the coloured rectangle
-  }
-}
-
-// DRAW CHARACTERS
-void drawCharacters(String characterText, float shapeSize) { //This method is used to draw each character's shape at the correct size and with its matching emotion colour
-
-  //Separate two character names if they contain "and" using the 'split()' method
-  String[] people = split(characterText, " and ");
-
-  for (int person = 0; person < people.length; person++) { //Characters get processed: for loop runs for each character, and increments by 1 each time it loops
-
-    pushMatrix(); //Saves the drawing coordinates so it doesn't affect everything
-
-   //Code if there are 2 characters in one, or if there is just one
-   if (people.length == 2) {  // Are there TWO characters?
-
-  if (person == 0) {
-    translate(-22, 0, 0);  // First shape goes LEFT
-  } else {
-    translate(22, 0, 0);   // Second shape goes RIGHT
-  }
-
-  scale(shapeSize / 50.0 * 0.7); // Make both smaller
-
-} else {  // There is only ONE character
-
-  scale(shapeSize / 50.0); // Use normal size
-}
-
-    int shapeNumber = characterShape(people[person]);  // The code looks at the current character and finds their shape, and then saves it into the 'shapeNumber' variable
-    drawShape(shapeNumber); //The 'drawShape()' method actually DRAWS the shape
-
-    popMatrix(); //This just restores the saved settings
-  }
-}
-
-
-// HERE is where each of my 16 characters size is determined, (e.g): Tenza is shape 0, and the Sphere for Tenza has a radius of 22 pixels
-void drawShape(int shapeNumber) { //'drawShape()' method, uses the number of the shape to draw it, (it's voide because it doesn't return anything
-
-  if (shapeNumber == 0) {
-    sphere(22);  // Tenza
-  }
-
-  else if (shapeNumber == 1) {
-    box(35);  // Nurugai
-  }
-
-  else if (shapeNumber == 2) {
-    box(20, 45, 20);  // Shion
-  }
-
-  else if (shapeNumber == 3) {
-    rotateZ(PI / 4);
-    box(32);  // Aza Chobei
-  }
-
-  else if (shapeNumber == 4) {
-    box(48, 20, 20);  // Senta Dono
-  }
-
-  else if (shapeNumber == 5) {
-    scale(1.5, 0.7, 1);
-    sphere(22);  // Yuzuriha
-  }
-
-  else if (shapeNumber == 6) {
-    box(46, 10, 14);
-    box(10, 46, 14);  // Gabimaru
-  }
-
-  else if (shapeNumber == 7) {
-    rotateZ(PI / 4);
-    box(20, 35, 20);  // Sagiri
-  }
-
-  else if (shapeNumber == 8) {
-    sphere(12);
-    translate(0, -20, 0);
-    sphere(12);  // Hoko
-  }
-
-  else if (shapeNumber == 9) {
-    sphere(12);
-    translate(-15, 15, 0);
-    sphere(12);
-    translate(30, 0, 0);
-    sphere(12);  // Mei
-  }
-
-  else if (shapeNumber == 10) {
-    box(18, 18, 48);  // Shugen Dono
-  }
-
-  else if (shapeNumber == 11) {
-    box(55, 15, 15);  // Thoma
-  }
-
-  else if (shapeNumber == 12) {
-    box(12, 48, 12);
-    box(48, 12, 12);  // Fuchi
-  }
-
-  else if (shapeNumber == 13) {
-    scale(1, 1, 0.5);
-    sphere(25);  // Gantetsusai
-  }
-
-  else if (shapeNumber == 14) {
-    rotateZ(PI / 6);
-    box(25, 45, 15);  // Ju Fa
-  }
-
-  else if (shapeNumber == 15) {
-    scale(0.7, 1.5, 0.7);
-    sphere(22);  // Tao Fa
-  }
-}
-
-// Finds a colour for an emotion
-int emotionColour(String emotion) { //The method 'emotionColour()' receives the emotion's name
-
-  emotion = emotion.toLowerCase(); //It then converts the emotion's name into all lowercase using the '.toLowerCase()' method, so we can comapre without potential errors
-
-  if (emotion.contains("awe"))
-    return palette[1]; //Here we are returning the colour for 'Awe' (index 1) back to where the 'emotionColour()' method was called
-
-  if (emotion.contains("sorrow") ||
-      emotion.contains("devastat") || //This is the sort of root word for som of the words I had on my emotion I felt
-      emotion.contains("disillusion") ||
-      emotion.contains("anguish"))
-    return palette[0];
-
-  if (emotion.contains("fascination") ||
-      emotion.contains("anticipation"))
-    return palette[2];
-
-  if (emotion.contains("frustration"))
-    return palette[3];
-
-  if (emotion.contains("tension") ||
-      emotion.contains("apprehension"))
-    return palette[4];
-
-  if (emotion.contains("admiration") ||
-      emotion.contains("badassery"))
-    return palette[5];
-
-  if (emotion.contains("empathy") ||
-      emotion.contains("sympathy"))
-    return palette[6];
-
-  if (emotion.contains("exhilaration") ||
-      emotion.contains("resonance"))
-    return palette[7];
-
-  return color(190); //BACKUP colour in case none of the emotions fit the legend!
-}
-
-//Finds size based on emotional intensity
-float emotionSize(String emotion) { //The 'emotionSize()' method will take the current emotions and return the shape size based on its intensity
-
-  emotion = emotion.toLowerCase();
-
-  // Strong emotions produce larger shapes
-  if (emotion.contains("devastat") ||
-      emotion.contains("crushing") ||
-      emotion.contains("anguish") ||
-      emotion.contains("triumphant"))
-    return 72; //Shape size
-
-  // Medium emotions
-  if (emotion.contains("poignant") ||
-      emotion.contains("tender") ||
-      emotion.contains("enamoured") ||
-      emotion.contains("conflicted"))
-    return 58;
-
-  // Remaining emotions
-  return 46;
-}
-
-
-//Finds the character's shape number
-int characterShape(String character) { //'characterShape()' method takes the character's name and returns the number assigned to their shape
-
-  character = trim(character).toLowerCase();
-
-  // Treat the two spellings of Chobei as the same character because I didn't know which spelling to go with, using the '.replace()' method
-  character = character.replace("azo chobei", "aza chobei");
-
-  // This loop searches through all 16 of my character names until it finds a match, it then returns the character's index, which is thenused to identify their shape
-  for (int characterNumber = 0;
-       characterNumber < names.length;
-       characterNumber++) {
-
-    if (character.equals(names[characterNumber])) {
-      return characterNumber;
+    if (hovered != previousHover && !muted) {
+      playEmotion(hovered.col);
     }
   }
 
-  return -1; //Tells the programme that no matching character name was found, and it needs to return -1 because the return type for the 'characterShape()' method is int!
+  previousHover = hovered;
+
+  // Optional observation counts
+
+  if (showCount) {
+    fill(240);
+    textSize(22);
+    text(hpCount, x1, y1);
+    text(tgCount, x2, y2);
+    text("Total observations: " + observations.size(),
+      width/2, height-35);
+  }
+}
+
+// Play the sound associated with each colour
+
+void playEmotion(color col) {
+
+  SoundFile nextSound;
+
+  if (col == #79A9E0) {
+    nextSound = sorrow;
+  }
+  else if (col == #F26D78) {
+    nextSound = anger;
+  }
+  else if (col == #BA94F5) {
+    nextSound = curiosity;
+  }
+  else if (col == #F3A0C1) {
+    nextSound = affection;
+  }
+  else if (col == #A2C5C4) {
+    nextSound = horror;
+  }
+  else if (col == #F5CC75) {
+    nextSound = shock;
+  }
+  else if (col == #A5D9A2) {
+    nextSound = hope;
+  }
+  else if (col == #8DDDE8) {
+    nextSound = awe;
+  }
+  else {
+    nextSound = reflection;
+  }
+
+  // Prevent sounds from repeatedly restarting
+  // when exploring branches of the same emotion
+
+  if (nextSound == currentSound &&
+      nextSound.isPlaying()) {
+    return;
+  }
+
+  // Prevent multiple sounds overlapping
+
+  if (currentSound != null) {
+    currentSound.stop();
+  }
+
+  currentSound = nextSound;
+  currentSound.amp(0.5);
+  currentSound.play();
+}
+
+// Read the CSV
+
+void loadData() {
+
+  String[] lines = loadStrings("data.csv");
+
+  if (lines == null) return;
+
+  String date = "";
+  String anime = "";
+
+  for (int i = 0; i < lines.length; i++) {
+
+    String[] data = split(lines[i], ',');
+
+    if (data.length < 6) continue;
+
+    String series = data[2].toLowerCase();
+
+    if (series.contains("paradise") ||
+        series.contains("ghoul")) {
+      anime = series;
+    }
+
+    int number = int(trim(data[0]));
+
+    if (number <= 0) continue;
+
+    if (!trim(data[1]).equals("")) {
+      date = trim(data[1]);
+    }
+
+    String emotion = data[5];
+
+    for (int j = 6; j < data.length; j++) {
+      emotion = emotion + "," + data[j];
+    }
+
+    observations.add(new Observation(
+      number, date, anime, data[3], data[4], emotion));
+
+    if (anime.contains("paradise")) {
+      hpCount++;
+    } else {
+      tgCount++;
+    }
+  }
+
+  println("Hell's Paradise:", hpCount);
+  println("Tokyo Ghoul:re:", tgCount);
+  println("Total:", observations.size());
+}
+
+// Draw the circular centres
+
+void drawCore(float x, float y, float r) {
+
+  fill(15, 14, 20);
+  stroke(160, 140, 155);
+  strokeWeight(1.5);
+  circle(x, y, r*2);
+
+  noFill();
+  stroke(85, 70, 85);
+  circle(x, y, r*1.75);
+}
+
+// Keyboard controls
+
+void keyPressed() {
+
+  if (key == 'c' || key == 'C') {
+    showCount = !showCount;
+  }
+
+  if (key == 's' || key == 'S') {
+    save("AnatomyOfEmotion.png");
+  }
+
+  if (key == 'm' || key == 'M') {
+
+    muted = !muted;
+
+    if (muted && currentSound != null) {
+      currentSound.stop();
+    }
+
+    previousHover = null;
+  }
+}
+
+// Each observation is an individual object
+
+class Observation {
+
+  int number;
+  String date, anime, character, episode, emotion;
+
+  int ep = 1;
+  int season = 1;
+
+  color col;
+
+  float sx, sy, ex, ey;
+  float c1x, c1y, c2x, c2y;
+  float angle;
+
+  Observation(int n, String d, String a,
+    String c, String e, String em) {
+
+    number = n;
+    date = d;
+    anime = a;
+    character = c;
+    episode = e;
+    emotion = em;
+
+    col = emotionColour(emotion);
+
+    String[] parts = split(trim(episode), 'E');
+
+    if (parts.length > 1) {
+      ep = int(parts[1]);
+    }
+
+    if (parts[0].equals("S2")) {
+      season = 2;
+    }
+  }
+
+  // Calculate the shape and length of each branch
+
+  void position(float x, float y, float a,
+    float radius, float root) {
+
+    angle = a - HALF_PI;
+
+    float length = radius *
+      map(constrain(ep, 1, 14), 1, 14, 0.65, 1);
+
+    float bend = sin(number*2.4)*0.22;
+
+    sx = x + cos(angle)*root;
+    sy = y + sin(angle)*root;
+
+    ex = x + cos(angle)*length;
+    ey = y + sin(angle)*length;
+
+    c1x = x + cos(angle-bend)*length*0.4;
+    c1y = y + sin(angle-bend)*length*0.4;
+
+    c2x = x + cos(angle+bend)*length*0.8;
+    c2y = y + sin(angle+bend)*length*0.8;
+  }
+
+  // Detect the mouse along the entire branch
+
+  float mouseDistance() {
+
+    float nearest = 10000;
+
+    for (int i = 0; i <= 50; i++) {
+
+      float t = i/50.0;
+
+      float x = bezierPoint(sx, c1x, c2x, ex, t);
+      float y = bezierPoint(sy, c1y, c2y, ey, t);
+
+      nearest = min(nearest,
+        dist(mouseX, mouseY, x, y));
+    }
+
+    return nearest;
+  }
+
+  // Draw each observation
+
+  void display(boolean active) {
+
+    noFill();
+    stroke(col);
+    strokeWeight(1.8);
+
+    if (active) {
+      strokeWeight(4);
+    }
+
+    bezier(sx, sy, c1x, c1y, c2x, c2y, ex, ey);
+
+    noStroke();
+    fill(col);
+
+    float tip = 6;
+
+    if (active) {
+      tip = 10 + sin(frameCount*0.15)*3;
+    }
+
+    if (season == 1) {
+      circle(ex, ey, tip);
+    } else {
+      rectMode(CENTER);
+      rect(ex, ey, tip, tip);
+      rectMode(CORNER);
+    }
+  }
+}
+
+// Nine emotional colour categories
+
+color emotionColour(String emotion) {
+
+  String e = emotion.toLowerCase();
+
+  // Sorrow
+
+  if (e.contains("grief") || e.contains("sorrow") ||
+      e.contains("devastat") || e.contains("anguish") ||
+      e.contains("melanch") || e.contains("distress") ||
+      e.contains("heartbreak") || e.contains("sad"))
+    return #79A9E0;
+
+  // Anger
+
+  else if (e.contains("anger") || e.contains("frustrat") ||
+           e.contains("indigna") || e.contains("distrust"))
+    return #F26D78;
+
+  // Curiosity
+
+  else if (e.contains("curios") || e.contains("fascinat") ||
+           e.contains("intrigu") || e.contains("captivat"))
+    return #BA94F5;
+
+  // Affection
+
+  else if (e.contains("affection") || e.contains("admiration") ||
+           e.contains("empathy") || e.contains("tender") ||
+           e.contains("compassion") || e.contains("sympathy"))
+    return #F3A0C1;
+
+  // Horror and fear
+
+  else if (e.contains("horror") || e.contains("fear") ||
+           e.contains("disturb") || e.contains("disgust") ||
+           e.contains("revulsion") || e.contains("anxious"))
+    return #A2C5C4;
+
+  // Shock
+
+  else if (e.contains("astonish") || e.contains("shock") ||
+           e.contains("disbelief") || e.contains("bewilder") ||
+           e.contains("incredul"))
+    return #F5CC75;
+
+  // Hope
+
+  else if (e.contains("hope") || e.contains("triumph") ||
+           e.contains("anticipation") || e.contains("optimism"))
+    return #A5D9A2;
+
+  // Awe
+
+  else if (e.contains("awe") || e.contains("wonder"))
+    return #8DDDE8;
+
+  // Reflection and other emotions
+
+  else return #DDD2C2;
 }
