@@ -1,9 +1,7 @@
-// THE ANATOMY OF EMOTION
-
 import processing.sound.*;
 
 SoundFile sorrow, anger, curiosity, affection;
-SoundFile horror, shock, hope, awe, reflection;
+SoundFile horror, shock, hope, awe, reflection; //on seperate lines for readability
 
 SoundFile currentSound;
 
