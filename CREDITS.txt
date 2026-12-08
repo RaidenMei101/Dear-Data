@@ -5,55 +5,55 @@ I chose different sounds to represent the emotions in my data. I wanted to creat
 All nine sounds are available under the Creative Commons Zero (CC0) licence.
 
 Sorrow – Blue
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Float and Fly.wav
+- Creator: outerandeven
+- Source: https://freesound.org/people/outerandeventhorizon/sounds/474882/
 - File: sorrow.wav
 
 Anger – Red
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: INTENSE BREAKCORE
+- Creator: ManOfStuff
+- Source: https://freesound.org/people/ManOfStuff/sounds/719117/
 - File: anger.wav
 
 Curiosity – Purple
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Scribbling 2 (Pen)
+- Creator: Sheyvan
+- Source: https://freesound.org/people/Sheyvan/sounds/524948/
 - File: curiosity.wav
 
 Affection – Pink
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Lincoln Soundtrack
+- Creator: TheWandermiles
+- Source: https://freesound.org/people/TheWandermiles/sounds/582263/
 - File: affection.wav
 
 Horror / Fear – Grey
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Haunting Piano #1 (With Intro) (D Minor)Haunting Piano #1 (With Intro) (D Minor)
+- Creator: kanaizo
+- Source:https: //freesound.org/people/kanaizo/sounds/752596/
 - File: horror.wav
 
 Shock – Gold
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Dark_Ambient.wav
+- Creator: Aleks41
+- Source: https://freesound.org/people/Aleks41/sounds/470643/
 - File: shock.wav
 
 Hope – Green
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: ahhh_epiphany
+- Creator: opriema
+- Source: https://freesound.org/people/opriema/sounds/749740/
 - File: hope.wav
 
 Awe – Turquoise
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: Wild Things
+- Creator: axtoncrolley
+- Source: https://freesound.org/people/axtoncrolley/sounds/168558/
 - File: awe.wav
 
 Reflection / Other – Beige
-- Original sound title:
-- Creator:
-- Source:
+- Original sound title: ooooo + Chorus and Reverb
+- Creator: Fupicat
+- Source: https://freesound.org/people/Fupicat/sounds/607205/
 - File: reflection.wav
