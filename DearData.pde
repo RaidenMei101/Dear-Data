@@ -8,7 +8,7 @@ SoundFile currentSound;
 ArrayList<Observation> observations = new ArrayList<Observation>();
 
 int hpCount = 0;
-int tgCount = 0;
+int tgCount = 0; //intialising hells paradise and tokyo ghoul observations to 0
 
 boolean showCount = false;
 boolean muted = false;
@@ -17,8 +17,8 @@ Observation hovered;
 Observation previousHover;
 
 void setup() {
-  fullScreen(P2D);
-  smooth(4);
+  fullScreen(P2D); //p2D uses the computers gpu to make rendering more efficient
+  smooth(4); //anti alliasing to 4 which is the second best (10 is best)
   textAlign(CENTER, CENTER);
 
   loadData();
