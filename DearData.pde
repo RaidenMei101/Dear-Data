@@ -1,29 +1,29 @@
 import processing.sound.*;
 
 SoundFile sorrow, anger, curiosity, affection;
-SoundFile horror, shock, hope, awe, reflection; //on seperate lines for readability
+SoundFile horror, shock, hope, awe, reflection; //declaring each emotion's variable on seperate lines for readability
 
 SoundFile currentSound;
 
-ArrayList<Observation> observations = new ArrayList<Observation>();
+ArrayList<Observation> observations = new ArrayList<Observation>(); //used an array list so the list can grow dynamically, even though I won't add more its good practice generally
 
 int hpCount = 0;
 int tgCount = 0; //intialising hells paradise and tokyo ghoul observations to 0
 
-boolean showCount = false;
-boolean muted = false;
+boolean showCount = false; //keeping the count on my sketch as false unless c is pressed
+boolean muted = false; // and sound is enabled by default because boolean is false
 
-Observation hovered;
-Observation previousHover;
+Observation hovered; //stores currently hovered observation
+Observation previousHover; //previousHover stores what was hovered right before and comparing these prevents the sound restarting every inch of the mouse whikst you are on the same thing
 
 void setup() {
   fullScreen(P2D); //p2D uses the computers gpu to make rendering more efficient
   smooth(4); //anti alliasing to 4 which is the second best (10 is best)
   textAlign(CENTER, CENTER);
 
-  loadData();
+  loadData(); //my custom method that reads csv and creates the observation objects which are then stored inside the arraylist
 
-  // Load the nine emotional sounds
+  // Here I am creating new instances of the SoundFile class which then loads the sound file and assigns them to the previously declared variables
 
   sorrow = new SoundFile(this, "sorrow.wav");
   anger = new SoundFile(this, "anger.wav");
@@ -46,29 +46,28 @@ void draw() {
   float x1 = width * 0.25;
   float y1 = height * 0.40;
 
-  float x2 = width * 0.70;
-  float y2 = height * 0.57;
+  float x2 = width * 0.70; 
+  float y2 = height * 0.57; //these 4 are just for positioning of the anatomical structures, I used percentages so my forms can adapt to any screen size and still output the same
 
-  float r = min(width, height);
+  float r = min(width, height); //controls size of structure
 
   int hp = 0;
-  int tg = 0;
+  int tg = 0; //these are the branch counters, which are also intialised at 0
 
-  hovered = null;
-  float nearest = 8;
+  hovered = null; //resetting hovered to null so the program knows what we are on all the time
+  float nearest = 8; //the mouse must be LESS than 8 pixels away from any branch for that one to become selected
 
-  for (Observation o : observations) {
+  for (Observation o : observations) { //I used a for-each loop which temporarily renames only the CURRENT observation object to o, this was done so I can perform the same operations on all 100 objects 
 
     if (o.anime.contains("paradise")) {
       o.position(x1, y1, TWO_PI*hp/hpCount,
         r*0.27, r*0.045);
-      hp++;
+      hp++; from lines 62 - 65, I am firstly determining wether the observation is from Hells Paradise, and then positioning it accordingly, TWO_PI represents a full 360 degrees circle so dividing by hpCount = 25/360 which allow each branch to be positioned at a different angle
     } else {
       o.position(x2, y2, TWO_PI*tg/tgCount,
         r*0.37, r*0.065);
       tg++;
-    }
-
+    } // I am doing the same thing for Tokyo Ghoul but I am creating a larger radius for my anatomical visualisation as that Anime contains more observations
     float d = o.mouseDistance();
 
     if (d < nearest) {
