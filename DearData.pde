@@ -68,7 +68,8 @@ void draw() {
         r*0.37, r*0.065);
       tg++;
     } // I am doing the same thing for Tokyo Ghoul but I am creating a larger radius for my anatomical visualisation as that Anime contains more observations
-    float d = o.mouseDistance();
+
+   float d = o.mouseDistance();
 
     if (d < nearest) {
       nearest = d;
@@ -76,13 +77,13 @@ void draw() {
     }
 
     o.display(false);
-  }
+  } // 72 - 80 Checks how far the mouse is from all branches and ensures only the less than 8 pixels away branch is selected
 
   drawCore(x1, y1, r*0.045);
-  drawCore(x2, y2, r*0.065);
+  drawCore(x2, y2, r*0.065); //these 2 are how the inner circles for each Anime visualisation are drawn
 
   if (hovered != null) {
-    hovered.display(true);
+    hovered.display(true); //basically, this is the hovered effect
 
     // Trigger sound when entering a new branch
 
@@ -91,9 +92,9 @@ void draw() {
     }
   }
 
-  previousHover = hovered;
+  previousHover = hovered; //hovered becomes previouslyHover 
 
-  // Optional observation counts
+  // Optional observation counts, when C is pressed
 
   if (showCount) {
     fill(240);
@@ -107,12 +108,12 @@ void draw() {
 
 // Play the sound associated with each colour
 
-void playEmotion(color col) {
+void playEmotion(color col) { //does not return anything but this custom method allows a colour parameter, and plays the sound
 
-  SoundFile nextSound;
+  SoundFile nextSound; //Stores what will be played
 
   if (col == #79A9E0) {
-    nextSound = sorrow;
+    nextSound = sorrow; //if the colour is for sorrow, the temporary variable nextSound will be assigned to Sorrow, ready to be played
   }
   else if (col == #F26D78) {
     nextSound = anger;
@@ -154,7 +155,7 @@ void playEmotion(color col) {
   }
 
   currentSound = nextSound;
-  currentSound.amp(0.5);
+  currentSound.amp(0.5); //50% was a good choice because some sounds were quite loud
   currentSound.play();
 }
 
@@ -164,36 +165,36 @@ void loadData() {
 
   String[] lines = loadStrings("data.csv");
 
-  if (lines == null) return;
+  if (lines == null) return; //to prevent errors if thr csv failes to load, it just exits
 
   String date = "";
-  String anime = "";
+  String anime = ""; //because I have blank boxes for these columns, these are used so the program remembers the previous date and anime
 
-  for (int i = 0; i < lines.length; i++) {
+  for (int i = 0; i < lines.length; i++) { //goes through all lines of csv
 
-    String[] data = split(lines[i], ',');
+    String[] data = split(lines[i], ','); //seperates values with commas
 
-    if (data.length < 6) continue;
+    if (data.length < 6) continue; //skips any row with less than 6 values
 
-    String series = data[2].toLowerCase();
+    String series = data[2].toLowerCase(); //index 2 [2] is my anime heading so this converts  the anime name to lowercase
 
     if (series.contains("paradise") ||
         series.contains("ghoul")) {
-      anime = series;
+      anime = series; //here anime is being temporarily stored as series as is needs to be remembered and that row contains blank rows
     }
 
-    int number = int(trim(data[0]));
+    int number = int(trim(data[0])); //trim removes blank space
 
     if (number <= 0) continue;
 
-    if (!trim(data[1]).equals("")) {
-      date = trim(data[1]);
+    if (!trim(data[1]).equals("")) { //Check whether the date cell is not empty
+      date = trim(data[1]); //Only update the date when a new date is provided
     }
 
-    String emotion = data[5];
+    String emotion = data[5]; //retrieve the emotion from the sixth column (because index starts at 0!)
 
     for (int j = 6; j < data.length; j++) {
-      emotion = emotion + "," + data[j];
+      emotion = emotion + "," + data[j]; //Since I had multiple emotions for one word (because the emotions were really complex!) this ensures that the seperated emotions are not lost, and are back in the emotion string
     }
 
     observations.add(new Observation(
