@@ -198,7 +198,7 @@ void loadData() {
     }
 
     observations.add(new Observation(
-      number, date, anime, data[3], data[4], emotion));
+      number, date, anime, data[3], data[4], emotion)); //Here we use all data from the row to create an object, and this object gets added to the array list
 
     if (anime.contains("paradise")) {
       hpCount++;
@@ -210,11 +210,11 @@ void loadData() {
   println("Hell's Paradise:", hpCount);
   println("Tokyo Ghoul:re:", tgCount);
   println("Total:", observations.size());
-}
+} //These lines just print the obervation counts in the Processing console
 
 // Draw the circular centres
 
-void drawCore(float x, float y, float r) {
+void drawCore(float x, float y, float r) { //This custom method allows me to reuse the code for the central circles
 
   fill(15, 14, 20);
   stroke(160, 140, 155);
@@ -246,29 +246,35 @@ void keyPressed() {
       currentSound.stop();
     }
 
-    previousHover = null;
+    previousHover = null; //if the user unmutes, this allows the program to forget what was previously hovered so it can play again
   }
 }
 
-// Each observation is an individual object
+// Each observation is an individual object (an instance of the class)
 
 class Observation {
 
+  //Stores the original observation data
   int number;
   String date, anime, character, episode, emotion;
 
+  //Default episode and season values
   int ep = 1;
   int season = 1;
 
+  // Stores the colour associated with the emotion
   color col;
 
+  // controls how the branch curves and angles
   float sx, sy, ex, ey;
   float c1x, c1y, c2x, c2y;
   float angle;
 
+  //The constructor runs whenever a new Observation object is created
   Observation(int n, String d, String a,
     String c, String e, String em) {
 
+    //The constructor uses temporary parameters to receive the data and assigns it to the object's variables so it can be used later
     number = n;
     date = d;
     anime = a;
@@ -276,8 +282,9 @@ class Observation {
     episode = e;
     emotion = em;
 
-    col = emotionColour(emotion);
+    col = emotionColour(emotion); //This calls the emotionColour method to find the colour associated with the observation's emotion and stores it in col
 
+    // this part seperates the season and the episode in the csv as i wrote it like 'S1E1'
     String[] parts = split(trim(episode), 'E');
 
     if (parts.length > 1) {
@@ -292,43 +299,43 @@ class Observation {
   // Calculate the shape and length of each branch
 
   void position(float x, float y, float a,
-    float radius, float root) {
+    float radius, float root) { //This method calculates the position, length and curvature of each branch
 
-    angle = a - HALF_PI;
+    angle = a - HALF_PI; //This makes the first branch start at the top rather than the right
 
     float length = radius *
-      map(constrain(ep, 1, 14), 1, 14, 0.65, 1);
+      map(constrain(ep, 1, 14), 1, 14, 0.65, 1); //This maps the episode number to a branch length between 65% and 100% of the radius
 
-    float bend = sin(number*2.4)*0.22;
+    float bend = sin(number*2.4)*0.22; //Makes the end look more curved
 
     sx = x + cos(angle)*root;
-    sy = y + sin(angle)*root;
+    sy = y + sin(angle)*root; //This uses sine and cosine to calculate where the branch starts around the centre
 
     ex = x + cos(angle)*length;
-    ey = y + sin(angle)*length;
+    ey = y + sin(angle)*length; //This calculates where the branch ends based on its dimensions
 
     c1x = x + cos(angle-bend)*length*0.4;
     c1y = y + sin(angle-bend)*length*0.4;
 
     c2x = x + cos(angle+bend)*length*0.8;
     c2y = y + sin(angle+bend)*length*0.8;
-  }
+  } // I use two control points to make the branches curved rather than straight
 
   // Detect the mouse along the entire branch
 
   float mouseDistance() {
 
-    float nearest = 10000;
+    float nearest = 10000; //This sets a large starting distance which will be replaced by smaller distances
 
-    for (int i = 0; i <= 50; i++) {
+    for (int i = 0; i <= 50; i++) { //the for loop was used to loop until it reached 50 (to check the 51 points along the branch)
 
-      float t = i/50.0;
+      float t = i/50.0; //This converts each iteration into a value between 0 and 1, representing progress from the start to the end of the branch
 
       float x = bezierPoint(sx, c1x, c2x, ex, t);
-      float y = bezierPoint(sy, c1y, c2y, ey, t);
+      float y = bezierPoint(sy, c1y, c2y, ey, t); //calculates the x and y coordinates of each point along the curve
 
       nearest = min(nearest,
-        dist(mouseX, mouseY, x, y));
+        dist(mouseX, mouseY, x, y)); //This allows the user to hover anywhere along the branch rather than just its tip
     }
 
     return nearest;
@@ -336,7 +343,7 @@ class Observation {
 
   // Draw each observation
 
-  void display(boolean active) {
+  void display(boolean active) { //This method draws each observation and checks whether it is being highlighted
 
     noFill();
     stroke(col);
@@ -344,18 +351,18 @@ class Observation {
 
     if (active) {
       strokeWeight(4);
-    }
+    } // This sets the branch's colour and thickness. When hovered over, the branch becomes thicker
 
-    bezier(sx, sy, c1x, c1y, c2x, c2y, ex, ey);
+    bezier(sx, sy, c1x, c1y, c2x, c2y, ex, ey); //This draws the curved branch using the starting point, two control points and ending point calculated earlier
 
     noStroke();
     fill(col);
 
-    float tip = 6;
+    float tip = 6; //This removes the outline, applies the emotion colour and sets the default tip size to 6
 
     if (active) {
       tip = 10 + sin(frameCount*0.15)*3;
-    }
+    } //This uses the sine function and frame count to create a pulsing animation when the branch is hovered over
 
     if (season == 1) {
       circle(ex, ey, tip);
@@ -365,11 +372,11 @@ class Observation {
       rectMode(CORNER);
     }
   }
-}
+} //This represents season 1 using circles and season 2 using squares
 
 // Nine emotional colour categories
 
-color emotionColour(String emotion) {
+color emotionColour(String emotion) { //turns the emotion into the colour
 
   String e = emotion.toLowerCase();
 
@@ -425,7 +432,7 @@ color emotionColour(String emotion) {
   else if (e.contains("awe") || e.contains("wonder"))
     return #8DDDE8;
 
-  // Reflection and other emotions
+  // This uses conditional statements to check for emotional keywords and return the corresponding colour
 
   else return #DDD2C2;
 }
